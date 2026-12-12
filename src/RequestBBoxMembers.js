@@ -1,5 +1,4 @@
 const defines = require('./defines')
-const overpassOutOptions = require('./overpassOutOptions')
 const each = require('lodash/forEach')
 const map = require('lodash/map')
 const keys = require('lodash/keys')
@@ -7,6 +6,7 @@ const BoundingBox = require('boundingbox')
 const SortedCallbacks = require('./SortedCallbacks')
 const isGeoJSON = require('./isGeoJSON')
 const Request = require('./Request')
+const Filter = require('./Filter')
 
 class RequestBBoxMembers extends Request {
   constructor (request) {
@@ -117,11 +117,7 @@ class RequestBBoxMembers extends Request {
       BBoxString = '(' + new BoundingBox(this.bounds).toLatLonString() + ')'
     }
 
-    query += '(\n' +
-       '  node(r.result)' + BBoxString + ';\n' +
-       '  way(r.result)' + BBoxString + ';\n' +
-       '  relation(r.result)' + BBoxString + ';\n' +
-       ')->.resultMembers;\n'
+    query += 'nwr(r)' + BBoxString + '->.resultMembers;\n'
 
     let queryRemoveDoneFeatures = ''
     let countRemoveDoneFeatures = 0
@@ -139,10 +135,17 @@ class RequestBBoxMembers extends Request {
 
     if (countRemoveDoneFeatures) {
       query += '(' + queryRemoveDoneFeatures + ')->.doneMembers;\n'
-      query += '(.resultMembers; - .doneMembers;)->.resultMembers;\n'
+      query += '(.resultMembers; - .doneMembers;);\n'
     }
 
+    query += 'nwr.resultMembers(properties: ' + this.options.memberProperties + ');'
+
+    const dbOptions = { ...this.options }
+    const [recQuery, recOptions] = this.overpass.database.compile(new Filter(query), dbOptions)
+
     this.part = {
+      query: recQuery,
+      options: recOptions,
       properties: this.options.memberProperties,
       receiveObject: this.receiveObject.bind(this),
       checkFeatureCallback: this.checkFeatureCallback.bind(this),
@@ -150,14 +153,8 @@ class RequestBBoxMembers extends Request {
       count: 0
     }
 
-    query += '.resultMembers out ' + overpassOutOptions(this.part) + ';'
-
     this.loadFinish = true
 
-    if (subRequest.parts.length) {
-      subRequest.query += '\nout count;\n'
-    }
-    this.part.query = query
     subRequest.parts.push(this.part)
 
     return subRequest

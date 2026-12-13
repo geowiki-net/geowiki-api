@@ -161,7 +161,10 @@ class RequestBBoxMembers extends Request {
   }
 
   receiveMasterObject (fun, err, result, index) {
-    this.relations[result.id] = result
+    if (result.type === 'relation') {
+      this.relations[result.id] = result
+    }
+
     this.loadFinish = false
     fun(err, result, index)
   }

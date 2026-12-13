@@ -20,6 +20,7 @@ describe('Overpass BBoxQuery - Relation with members in BBOX', function() {
     var expectedMembers = [ 'n2293993991', 'n2293993859', 'n2293993867' , 'n2293993929', 'w122580925', 'w220270706', 'w220270708', 'w220270709', 'w220270714', 'w232881263', 'w232881441', 'w261111319', 'w220270696', 'w220270713', 'w383292582' ]
     var found = []
     var foundMembers = []
+    var foundMembersEach = []
     var error = ''
     var bbox = {
 	"maxlat": 48.19953,
@@ -55,6 +56,14 @@ describe('Overpass BBoxQuery - Relation with members in BBOX', function() {
           if (expectedMembers.indexOf(result.id) === -1) {
             error += 'Unexpected member result ' + result.id + '\n'
           }
+        },
+        "memberEach": function (result) {
+          const id = result.type[0] + result.id
+          foundMembersEach.push(id)
+
+          if (expectedMembers.indexOf(id) === -1) {
+            error += 'Unexpected member result ' + result.id + '\n'
+          }
         }
       },
       function (err, result) {
@@ -83,6 +92,12 @@ describe('Overpass BBoxQuery - Relation with members in BBOX', function() {
 
         if (foundMembers.length !== expectedMembers.length) {
           return done('Wrong count of member objects returned:\n' +
+               'Expected: ' + expectedMembers.join(', ') + '\n' +
+               'Found: ' + foundMembers.join(', '))
+        }
+
+        if (foundMembersEach.length !== expectedMembers.length) {
+          return done('Wrong count of member objects returned (via membersEach):\n' +
                'Expected: ' + expectedMembers.join(', ') + '\n' +
                'Found: ' + foundMembers.join(', '))
         }

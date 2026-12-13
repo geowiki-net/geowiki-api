@@ -255,7 +255,8 @@ class GeowikiAPI {
    * @param {"asc"|"desc"} [options.sortDir="asc"] Sort direction.
    * @param {BoundingBox|GeoJSON} [options.bounds] - Only return items which intersect these bounds. Boundaries is a BoundingBox, or a Leaflet Bounds object (e.g. from map.getBounds()) or a GeoJSON Polygon/Multipolygon.
    * @param {boolean} [options.members=false] Query relation members of. Default: false
-   * @param {function} [options.memberCallback] For every member, call this callback function. (Requires options.members=true)
+   * @param {function} [options.memberCallback] For every member, call this callback function (with (err, object)). (Requires options.members=true)
+   * @param {function} [options.memberEach] For every member, call this callback function (with (object), formatted as specified with 'out'). (Requires options.members=true)
    * @param {bit_array} [options.memberProperties] Which properties should be loaded for the members. Default: GeowikiAPI.TAGS | GeowikiAPI.MEMBERS | GeowikiAPI.BBOX
    * @param {BoundingBox|GeoJSON} [options.memberBounds] - Only return members which intersect these bounds. Boundaries is a BoundingBox, or a Leaflet Bounds object (e.g. from map.getBounds()) or a GeoJSON Polygon/Multipolygon.
    * @param {function} [featureCallback] Will be called for each object which is passed in parameter 'ids'. Will be passed: 1. err (if an error occured, otherwise null), 2. the object or null, 3. index of the item in parameter ids.

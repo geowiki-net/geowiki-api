@@ -171,6 +171,10 @@ class RequestBBoxMembers extends Request {
   receiveObject (ob, subRequest, partIndex) {
     super.receiveObject(ob, subRequest, partIndex)
     this.doneFeatures[ob.id] = ob
+
+    if (this.options.memberEach) {
+      this.options.memberEach(this.output.formatFeature(ob, this.outOptions))
+    }
   }
 
   checkFeatureCallback (ob) {

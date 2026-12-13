@@ -114,7 +114,7 @@ class RequestBBoxMembers extends Request {
       BBoxString = '(' + new BoundingBox(this.bounds).toLatLonString() + ')'
     }
 
-    query += 'nwr(r)' + BBoxString + '->.resultMembers;\n'
+    query += 'nwr(r.result)' + BBoxString + '->.resultMembers;\n'
 
     let queryRemoveDoneFeatures = ''
     let countRemoveDoneFeatures = 0
@@ -132,17 +132,19 @@ class RequestBBoxMembers extends Request {
 
     if (countRemoveDoneFeatures) {
       query += '(' + queryRemoveDoneFeatures + ')->.doneMembers;\n'
-      query += '(.resultMembers; - .doneMembers;);\n'
+      query += '(.resultMembers; - .doneMembers;)->.resultMembers;\n'
     }
 
-    query += 'nwr.resultMembers(properties: ' + this.options.memberProperties + ');'
-
     const dbOptions = { ...this.options }
-    const [recQuery, recOptions] = this.overpass.database.compile(new Filter(query), dbOptions)
+    const filter = new Filter(query)
+    dbOptions.statementId = filter.getStatement({ set: 'resultMembers' }).id
+    dbOptions.properties = this.options.memberProperties
+    const [recQuery, recOptions] = this.overpass.database.compile(filter, dbOptions)
 
     this.part = {
       query: recQuery,
       options: recOptions,
+      filter: filter,
       properties: this.options.memberProperties,
       receiveObject: this.receiveObject.bind(this),
       checkFeatureCallback: this.checkFeatureCallback.bind(this),

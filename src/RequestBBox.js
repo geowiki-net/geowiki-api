@@ -185,7 +185,6 @@ class RequestBBox extends Request {
   _compileQuery (context) {
     if (this.loadFinish || (context.bbox && context.bbox.toLatLonString() !== this.bbox.toLatLonString())) {
       return {
-        query: '',
         request: this,
         parts: [],
         effort: 0

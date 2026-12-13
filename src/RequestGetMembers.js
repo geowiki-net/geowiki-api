@@ -1,8 +1,5 @@
 const defines = require('./defines')
 const overpassOutOptions = require('./overpassOutOptions')
-const each = require('lodash/forEach')
-const map = require('lodash/map')
-const keys = require('lodash/keys')
 const BoundingBox = require('boundingbox')
 const isGeoJSON = require('./isGeoJSON')
 const Request = require('./Request')
@@ -57,7 +54,7 @@ class RequestGetMembers extends Request {
       context.extMembersPriority = this.master.priority
       return true
     } else if (this.master.priority <= context.extMembersPriority) {
-      keys(this.relations).forEach(id => {
+      Object.keys(this.relations).forEach(id => {
         context.extMembersList[id] = this.relations[id]
       })
       context.extMembersRequests.push(this)
@@ -80,15 +77,15 @@ class RequestGetMembers extends Request {
     fun.call(this.master)
 
     this.todo = {}
-    each(this.relations, ob => {
-      each(ob.members, member => {
+    Object.values(this.relations).forEach(ob => {
+      ob.members.forEach(member => {
         if (!(member.id in this.doneFeatures)) {
           this.todo[member.id] = undefined
         }
       })
     })
 
-    each(this.todo, (value, id) => {
+    Object.entries(this.todo).forEach(([id, value]) => {
       if (id in this.overpass.cacheElements) {
         const ob = this.overpass.cacheElements[id]
 
@@ -107,19 +104,19 @@ class RequestGetMembers extends Request {
   _compileQuery (fun, context) {
     const subRequest = fun.call(this.master, context)
 
-    if (keys(this.relations).length === 0) {
+    if (!Object.keys(this.relations).length) {
       return subRequest
     }
 
     let query = '(\n'
-    query += map(context.extMembersList, ob => {
+    query += Object.values(context.extMembersList).map(ob => {
       if (ob.type === 'relation') {
         return 'relation(' + ob.osm_id + ');\n'
       }
       return ''
     }).join('')
     query += ')->.result;'
-    this.currentRelations = keys(this.relations)
+    this.currentRelations = Object.keys(this.relations)
 
     let BBoxString = ''
     if (this.bounds) {
@@ -179,7 +176,10 @@ class RequestGetMembers extends Request {
   }
 
   receiveMasterObject (fun, err, result, index) {
-    this.relations[result.id] = result
+    if (result.type === 'relation') {
+      this.relations[result.id] = result
+    }
+
     this.loadFinish = false
     fun(err, result, index)
   }
@@ -200,7 +200,7 @@ class RequestGetMembers extends Request {
   finishSubRequest (fun, subRequest) {
     fun.call(this.master, subRequest)
 
-    if (keys(this.relations).length !== this.currentRelations.length) {
+    if (Object.keys(this.relations).length !== this.currentRelations.length) {
       this.loadFinish = false
     }
   }

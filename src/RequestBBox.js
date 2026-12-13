@@ -224,6 +224,7 @@ class RequestBBox extends Request {
     }
 
     const [query, queryOptions] = this.overpass.database.compile(this.lokiQuery ?? this.query, dbOptions)
+    const qlquery = this.lokiQuery ? this.lokiQuery.toQl({ setsUseStatementIds: true }) : this.query
 
     const subRequest = {
       request: this,
@@ -277,7 +278,8 @@ class RequestBBox extends Request {
 
       const statementId = this.lokiQuery.getStatement().id
       const f = new Filter(filter + compileRecurseFilter(script, statementId, rid) + 'nwr._rev' + statementId + '_' + rid)
-      const [q, queryOptions] = this.overpass.database.compile(new Filter(query + revquery), dbOptions)
+      dbOptions.requestId++
+      const [q, queryOptions] = this.overpass.database.compile(new Filter(qlquery + revquery), dbOptions)
       subRequest.parts.push({
         query: q,
         options: queryOptions,
